@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Outfiled — Manager Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root{
+  --bg:#f0f2f7;--surface:#fff;--border:rgba(0,0,0,0.08);
+  --text-primary:#0f1923;--text-secondary:#5a6478;--text-muted:#9aa3b2;
+  --accent:#2563eb;--accent-light:#eff6ff;
+  --teal:#0e9f8a;--teal-light:#e0f5f1;
+  --green:#059669;--green-light:#d1fae5;
+  --amber:#d97706;--amber-light:#fef3c7;
+  --red:#dc2626;--red-light:#fee2e2;
+  --purple:#7c3aed;--purple-light:#ede9fe;
+  --font:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --r-sm:6px;--r-md:10px;--r-lg:14px;--r-xl:20px;
+  --sh-sm:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+  --sh-md:0 4px 16px rgba(0,0,0,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--font);background:var(--bg);color:var(--text-primary);font-size:14px;line-height:1.5;min-height:100vh;}
+.shell{display:flex;min-height:100vh;}
+
+/* Sidebar */
+.sidebar{width:228px;background:#0c1426;flex-shrink:0;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow:hidden;}
+.sb-logo{padding:22px 20px 18px;border-bottom:1px solid rgba(255,255,255,.06);display:flex;align-items:center;gap:11px;}
+.sb-mark{width:34px;height:34px;background:linear-gradient(135deg,#3b82f6,#1d4ed8);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:800;color:#fff;letter-spacing:-1px;}
+.sb-name{font-size:15px;font-weight:700;color:#fff;letter-spacing:-.4px;}
+.sb-badge{font-size:9px;font-weight:600;background:rgba(59,130,246,.25);color:#93c5fd;padding:2px 7px;border-radius:20px;margin-top:2px;display:block;width:fit-content;}
+.sb-sec{padding:16px 12px 6px;}
+.sb-lbl{font-size:9px;font-weight:700;color:rgba(255,255,255,.25);letter-spacing:.1em;text-transform:uppercase;padding:0 8px;margin-bottom:8px;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;cursor:pointer;color:rgba(255,255,255,.45);font-size:12.5px;font-weight:500;transition:all .15s;border:none;background:none;width:100%;text-align:left;margin-bottom:2px;}
+.nav-item svg{width:15px;height:15px;flex-shrink:0;}
+.nav-item:hover{background:rgba(255,255,255,.06);color:rgba(255,255,255,.8);}
+.nav-item.active{background:rgba(59,130,246,.18);color:#fff;font-weight:600;}
+.nav-item.active svg{color:#60a5fa;}
+.nav-dot{width:6px;height:6px;border-radius:50%;margin-left:auto;}
+.sb-bottom{margin-top:auto;padding:14px 12px;border-top:1px solid rgba(255,255,255,.06);}
+.user-chip{display:flex;align-items:center;gap:10px;}
+.user-av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#1d4ed8);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0;}
+.user-name{font-size:12px;font-weight:600;color:#fff;}
+.user-role{font-size:10px;color:rgba(255,255,255,.35);}
+
+/* Main */
+.main{flex:1;min-width:0;display:flex;flex-direction:column;}
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 28px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;position:sticky;top:0;z-index:10;box-shadow:0 1px 0 rgba(0,0,0,.06);}
+.topbar-left{display:flex;flex-direction:column;gap:2px;}
+.topbar-title{font-size:16px;font-weight:700;color:var(--text-primary);letter-spacing:-.4px;}
+.topbar-sub{font-size:11px;color:var(--text-muted);}
+.topbar-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.screen-tabs{display:flex;gap:2px;background:var(--bg);border:1.5px solid var(--border);border-radius:10px;padding:3px;}
+.screen-tab{padding:6px 16px;border-radius:8px;font-size:12.5px;font-weight:500;cursor:pointer;border:none;background:transparent;color:var(--text-muted);transition:all .15s;}
+.screen-tab.active{background:var(--surface);color:var(--accent);font-weight:600;box-shadow:var(--sh-sm);}
+.btn-ghost{padding:7px 13px;border:1.5px solid var(--border);border-radius:var(--r-md);background:var(--surface);font-size:12px;font-weight:500;color:var(--text-secondary);cursor:pointer;display:flex;align-items:center;gap:6px;font-family:var(--font);}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent);}
+.btn-primary{padding:7px 16px;background:var(--accent);border:none;border-radius:var(--r-md);color:#fff;font-size:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;font-family:var(--font);transition:all .15s;}
+.btn-primary:hover{background:#1d4ed8;}
+
+/* Pages */
+.page{display:none;padding:24px 28px;flex-direction:column;gap:20px;}
+.page.active{display:flex;}
+
+/* Filter bars */
+.filter-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--surface);padding:12px 16px;border-radius:var(--r-lg);border:1px solid var(--border);box-shadow:var(--sh-sm);}
+.filter-label{font-size:11px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap;}
+.filter-sep{width:1px;height:18px;background:var(--border);margin:0 4px;}
+.period-pill{padding:5px 13px;border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;border:1.5px solid transparent;background:var(--bg);color:var(--text-secondary);transition:all .15s;white-space:nowrap;}
+.period-pill.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600;}
+.period-pill:hover:not(.active){border-color:var(--accent);color:var(--accent);}
+.type-chip{padding:5px 12px;border-radius:20px;font-size:11.5px;font-weight:500;cursor:pointer;border:1.5px solid var(--border);background:var(--surface);color:var(--text-secondary);display:flex;align-items:center;gap:5px;transition:all .15s;white-space:nowrap;}
+.type-chip.active{background:var(--accent-light);border-color:var(--accent);color:var(--accent);font-weight:600;}
+.type-chip:hover:not(.active){border-color:var(--border);background:var(--bg);}
+.dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+
+/* Section headers */
+.sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.sec-title{font-size:13px;font-weight:700;color:var(--text-primary);}
+.sec-link{font-size:12px;color:var(--accent);cursor:pointer;font-weight:500;}
+
+/* KPI tiles */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+.kpi-tile{background:var(--surface);border-radius:var(--r-lg);border:1px solid var(--border);box-shadow:var(--sh-sm);padding:16px 18px;display:flex;flex-direction:column;gap:10px;transition:box-shadow .15s;}
+.kpi-tile:hover{box-shadow:var(--sh-md);}
+.kpi-tile-hd{display:flex;align-items:center;justify-content:space-between;}
+.kpi-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;}
+.kpi-icon svg{width:16px;height:16px;}
+.kpi-lbl{font-size:11px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;}
+.kpi-val{font-size:28px;font-weight:800;color:var(--text-primary);letter-spacing:-1px;line-height:1;}
+.kpi-foot{font-size:11px;color:var(--text-muted);}
+.t-up{color:var(--green);font-weight:700;}
+.t-dn{color:var(--red);font-weight:700;}
+
+/* Tables */
+.tbl-wrap{background:var(--surface);border-radius:var(--r-lg);border:1px solid var(--border);box-shadow:var(--sh-sm);overflow:auto;}
+.data-table{width:100%;border-collapse:collapse;min-width:750px;}
+.data-table thead th{background:var(--bg);padding:10px 16px;font-size:11px;font-weight:700;color:var(--text-muted);text-align:left;text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid var(--border);white-space:nowrap;}
+.data-table thead th:not(:first-child){text-align:right;}
+.data-table tbody td{padding:12px 16px;border-bottom:1px solid var(--border);font-size:13px;white-space:nowrap;}
+.data-table tbody tr:last-child td{border-bottom:none;}
+.data-table tbody td:not(:first-child){text-align:right;font-weight:600;color:var(--text-primary);}
+.data-table tbody tr:hover td{background:var(--bg);}
+.p-label{font-weight:600;color:var(--text-primary);}
+.p-sub{font-size:11px;color:var(--text-muted);font-weight:400;}
+.delta{display:inline-flex;align-items:center;font-size:11px;font-weight:700;padding:2px 7px;border-radius:20px;margin-left:6px;}
+.d-up{background:var(--green-light);color:#065f46;}
+.d-dn{background:var(--red-light);color:#991b1b;}
+
+/* Charts */
+.chart-card{background:var(--surface);border-radius:var(--r-lg);border:1px solid var(--border);box-shadow:var(--sh-sm);padding:20px 22px;}
+.chart-hd{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:4px;}
+.chart-title{font-size:13px;font-weight:700;color:var(--text-primary);}
+.chart-sub{font-size:11px;color:var(--text-muted);margin-bottom:14px;margin-top:2px;}
+.chart-toggles{display:flex;gap:3px;background:var(--bg);border-radius:8px;padding:3px;border:1px solid var(--border);}
+.ctog{padding:4px 11px;border-radius:6px;font-size:11px;font-weight:500;cursor:pointer;border:none;background:transparent;color:var(--text-muted);font-family:var(--font);}
+.ctog.active{background:var(--surface);color:var(--text-primary);font-weight:600;box-shadow:var(--sh-sm);}
+.leg-row{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:14px;}
+.leg{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text-secondary);font-weight:500;}
+.leg-sq{width:10px;height:10px;border-radius:3px;flex-shrink:0;}
+.leg-ci{width:14px;height:3px;border-radius:2px;flex-shrink:0;}
+.charts-2col{display:grid;grid-template-columns:3fr 2fr;gap:16px;}
+.charts-equal{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+
+/* Activity feed */
+.act-grid{display:grid;grid-template-columns:1fr 360px;gap:16px;}
+.feed-wrap{background:var(--surface);border-radius:var(--r-lg);border:1px solid var(--border);box-shadow:var(--sh-sm);overflow:hidden;}
+.feed-hd{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+.feed-search{display:flex;align-items:center;gap:8px;background:var(--bg);border:1.5px solid var(--border);border-radius:var(--r-md);padding:6px 12px;width:220px;}
+.feed-search input{border:none;background:transparent;font-size:12px;font-family:var(--font);outline:none;color:var(--text-primary);width:100%;}
+.f-chips{display:flex;gap:5px;flex-wrap:wrap;}
+.f-chip{padding:4px 11px;border-radius:20px;font-size:11px;font-weight:500;border:1.5px solid var(--border);background:var(--surface);color:var(--text-secondary);cursor:pointer;white-space:nowrap;transition:all .12s;}
+.f-chip.active{background:var(--accent-light);border-color:var(--accent);color:var(--accent);font-weight:600;}
+.timeline{padding:8px 0;}
+.tl-item{display:flex;padding:0 18px;}
+.tl-time-col{width:80px;flex-shrink:0;text-align:right;padding-right:14px;padding-top:16px;}
+.tl-date-txt{font-size:11px;font-weight:600;color:var(--text-primary);}
+.tl-time-txt{font-size:10px;color:var(--text-muted);}
+.tl-track{width:24px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;}
+.tl-dot{width:14px;height:14px;border-radius:50%;flex-shrink:0;margin-top:16px;border:3px solid var(--surface);}
+.tl-line{width:2px;flex:1;background:var(--border);margin-top:4px;}
+.tl-card{flex:1;background:var(--bg);border-radius:var(--r-md);border:1px solid var(--border);margin:8px 0;padding:13px 15px;transition:border-color .15s;}
+.tl-card:hover{border-color:rgba(37,99,235,.2);}
+.tl-hd{display:flex;align-items:center;gap:9px;margin-bottom:5px;}
+.tl-av-sm{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;flex-shrink:0;overflow:hidden;}
+.tl-av-sm img{width:100%;height:100%;object-fit:cover;}
+.tl-agent{font-size:13px;font-weight:600;color:var(--text-primary);}
+.tl-type-badge{font-size:11px;font-weight:600;padding:2px 9px;border-radius:20px;margin-left:auto;white-space:nowrap;}
+.tl-body{font-size:12.5px;color:var(--text-secondary);line-height:1.5;}
+.tl-loc{font-size:11px;color:var(--text-muted);margin-top:5px;display:flex;align-items:center;gap:4px;}
+.tl-acts{display:flex;gap:6px;margin-top:10px;}
+.tl-btn{padding:4px 10px;border-radius:6px;border:1px solid var(--border);background:var(--surface);font-size:11px;font-weight:500;color:var(--text-secondary);cursor:pointer;font-family:var(--font);transition:all .12s;}
+.tl-btn:hover{border-color:var(--accent);color:var(--accent);}
+.tl-item.hidden-type{display:none;}
+
+/* Right panel */
+.right-panel{display:flex;flex-direction:column;gap:14px;}
+.panel-card{background:var(--surface);border-radius:var(--r-lg);border:1px solid var(--border);box-shadow:var(--sh-sm);padding:16px 18px;}
+.qs-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);}
+.qs-row:last-child{border-bottom:none;}
+
+/* Totals tiles */
+.totals-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+.tot-tile{border-radius:var(--r-lg);padding:16px 18px;display:flex;flex-direction:column;gap:6px;}
+.tot-lbl{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.75;display:flex;align-items:center;gap:5px;}
+.tot-val{font-size:30px;font-weight:800;letter-spacing:-1.5px;line-height:1;}
+.tot-sub{font-size:11px;opacity:.7;}
+.view-pills{display:flex;background:var(--bg);border-radius:var(--r-md);padding:3px;gap:2px;width:fit-content;border:1px solid var(--border);}
+.view-pill{padding:6px 15px;border-radius:8px;font-size:12px;font-weight:500;cursor:pointer;color:var(--text-muted);border:none;background:transparent;font-family:var(--font);transition:all .15s;}
+.view-pill.active{background:var(--surface);color:var(--text-primary);font-weight:600;box-shadow:var(--sh-sm);}
+
+/* ══ LEADERBOARD ══ */
+.lb-controls{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+.lb-period-tabs{display:flex;gap:3px;background:var(--bg);border:1.5px solid var(--border);border-radius:10px;padding:3px;}
+.lb-period-tab{padding:6px 14px;border-radius:8px;font-size:12px;font-weight:500;cursor:pointer;border:none;background:transparent;color:var(--text-muted);font-family:var(--font);transition:all .15s;}
+.lb-period-tab.active{background:var(--surface);color:var(--text-primary);font-weight:700;box-shadow:var(--sh-sm);}
+
+/* Danger banner */
+.danger-banner{background:#fff5f5;border:1.5px solid #fca5a5;border-radius:var(--r-lg);padding:16px 20px;display:flex;align-items:flex-start;gap:14px;}
+.danger-icon-wrap{width:40px;height:40px;background:#fee2e2;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.danger-title{font-size:13px;font-weight:700;color:#991b1b;margin-bottom:5px;}
+.danger-desc{font-size:12px;color:#b91c1c;line-height:1.5;}
+.danger-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;}
+.danger-tag{padding:3px 10px;background:#fee2e2;border:1px solid #fca5a5;border-radius:20px;font-size:11px;font-weight:600;color:#991b1b;}
+
+/* Full ranking table */
+.lb-table-card{background:var(--surface);border-radius:var(--r-lg);border:1px solid var(--border);box-shadow:var(--sh-sm);overflow:hidden;}
+.lb-table{width:100%;border-collapse:collapse;min-width:800px;}
+.lb-table thead th{background:var(--bg);padding:10px 16px;font-size:10px;font-weight:700;color:var(--text-muted);text-align:left;text-transform:uppercase;letter-spacing:.07em;border-bottom:1px solid var(--border);white-space:nowrap;}
+.lb-table thead th:not(:nth-child(1)):not(:nth-child(2)){text-align:right;}
+.lb-table tbody td{padding:0;border-bottom:1px solid var(--border);vertical-align:middle;}
+.lb-table tbody tr:last-child td{border-bottom:none;}
+.lb-table tbody tr:hover td{background:var(--bg);}
+.lb-table tbody tr.danger-row td{background:#fff9f9;}
+.lb-table tbody tr.danger-row:hover td{background:#fff0f0;}
+.lb-table tbody tr.danger-row td:first-child{border-left:3px solid #f87171;}
+
+/* Rep cell */
+.rep-cell{display:flex;align-items:center;gap:12px;padding:13px 16px;}
+.rep-avatar{position:relative;flex-shrink:0;}
+.rep-avatar img{width:38px;height:38px;border-radius:50%;object-fit:cover;display:block;}
+.rep-avatar-fallback{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;}
+.rep-online{position:absolute;bottom:1px;right:1px;width:10px;height:10px;border-radius:50%;border:2px solid var(--surface);}
+.rep-name{font-size:13px;font-weight:700;color:var(--text-primary);}
+.rep-region{font-size:11px;color:var(--text-muted);}
+.rank-cell{padding:13px 16px;text-align:center;}
+.kpi-cell{padding:13px 16px;text-align:right;}
+.status-pill{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;padding:4px 10px;border-radius:20px;white-space:nowrap;}
+.s-green{background:#d1fae5;color:#065f46;}
+.s-amber{background:#fef3c7;color:#92400e;}
+.s-red{background:#fee2e2;color:#991b1b;}
+.s-gray{background:#f1f5f9;color:#475569;}
+
+/* Rank badge redesigned */
+.rank-wrap{display:flex;flex-direction:column;align-items:center;gap:2px;}
+.rank-num{font-size:16px;font-weight:800;line-height:1;}
+.rank-suffix{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;}
+.r1 .rank-num,.r1 .rank-suffix{color:#d97706;}
+.r2 .rank-num,.r2 .rank-suffix{color:#6b7280;}
+.r3 .rank-num,.r3 .rank-suffix{color:#b45309;}
+.rn .rank-num,.rn .rank-suffix{color:#9aa3b2;}
+.rd .rank-num,.rd .rank-suffix{color:#dc2626;}
+
+/* KPI mini cards grid */
+.lb-kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+.lb-kpi-card{background:var(--surface);border-radius:var(--r-lg);border:1px solid var(--border);box-shadow:var(--sh-sm);overflow:hidden;}
+.lb-kpi-card-head{padding:14px 18px 10px;border-bottom:1px solid var(--border);}
+.lb-kpi-card-title{font-size:12px;font-weight:700;color:var(--text-primary);}
+.lb-kpi-card-sub{font-size:10px;color:var(--text-muted);margin-top:1px;}
+.lb-rep-row{display:flex;align-items:center;gap:10px;padding:11px 18px;border-bottom:1px solid var(--border);transition:background .12s;}
+.lb-rep-row:last-child{border-bottom:none;}
+.lb-rep-row:hover{background:var(--bg);}
+.lb-rep-row.danger{background:#fff9f9;}
+.lb-mini-av{position:relative;flex-shrink:0;}
+.lb-mini-av img{width:32px;height:32px;border-radius:50%;object-fit:cover;}
+.lb-mini-av-fb{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;}
+.lb-rank-badge{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;flex-shrink:0;}
+.b1{background:#fef3c7;color:#92400e;}
+.b2{background:#f1f5f9;color:#475569;}
+.b3{background:#fde8d8;color:#b45309;}
+.bn{background:var(--bg);color:var(--text-muted);}
+.bd{background:#fee2e2;color:#991b1b;}
+.lb-rep-info{flex:1;min-width:0;}
+.lb-rep-name{font-size:12px;font-weight:600;color:var(--text-primary);}
+.lb-rep-sub{font-size:10px;color:var(--text-muted);}
+.lb-bar-wrap{height:3px;background:var(--border);border-radius:3px;margin-top:4px;}
+.lb-bar{height:3px;border-radius:3px;}
+.lb-val{font-size:13px;font-weight:800;text-align:right;white-space:nowrap;}
+
+/* Radar */
+.radar-card{background:var(--surface);border-radius:var(--r-lg);border:1px solid var(--border);box-shadow:var(--sh-sm);padding:20px 22px;}
+
+@media(max-width:1200px){
+  .kpi-grid,.totals-grid,.lb-kpi-grid{grid-template-columns:repeat(2,1fr);}
+  .charts-2col,.charts-equal,.act-grid{grid-template-columns:1fr;}
+  .lb-kpi-grid{grid-template-columns:repeat(2,1fr);}
+}
+@media(max-width:700px){
+  .sidebar{display:none;}
+  .kpi-grid,.totals-grid{grid-template-columns:repeat(2,1fr);}
+  .page{padding:14px;}
+  .lb-kpi-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- ══ SIDEBAR ══ -->
+<aside class="sidebar">
+  <div class="sb-logo">
+    <div class="sb-mark">O</div>
+    <div>
+      <div class="sb-name">Outfiled</div>
+      <span class="sb-badge">Manager View</span>
+    </div>
+  </div>
+  <div class="sb-sec">
+    <div class="sb-lbl">Overview</div>
+    <button class="nav-item active" onclick="switchPage('activity',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+      Activity Feed
+      <span class="nav-dot" style="background:#10b981;"></span>
+    </button>
+    <button class="nav-item" onclick="switchPage('analytics',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      Analytics
+    </button>
+    <button class="nav-item" onclick="switchPage('leaderboard',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21H5a2 2 0 01-2-2V7a2 2 0 012-2h3m8 16h3a2 2 0 002-2V7a2 2 0 00-2-2h-3m-4-4v20M9 7h6"/></svg>
+      Leaderboard
+    </button>
+  </div>
+  <div class="sb-sec">
+    <div class="sb-lbl">Team</div>
+    <button class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+      Sales Reps
+    </button>
+    <button class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+      Territory
+    </button>
+  </div>
+  <div class="sb-sec">
+    <div class="sb-lbl">Sales</div>
+    <button class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+      Deals
+    </button>
+    <button class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="2"/></svg>
+      Forms
+    </button>
+    <button class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      Schedule
+    </button>
+  </div>
+  <div class="sb-bottom">
+    <div class="user-chip">
+      <div class="user-av">SS</div>
+      <div>
+        <div class="user-name">Sagar Sachdeva</div>
+        <div class="user-role">Owner / Manager</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- ══ MAIN ══ -->
+<div class="main">
+
+<header class="topbar">
+  <div class="topbar-left">
+    <div class="topbar-title" id="page-title">Team Activity</div>
+    <div class="topbar-sub" id="page-sub">Apr 12 – Apr 18, 2026 · California Region</div>
+  </div>
+  <div class="topbar-right">
+    <div class="screen-tabs">
+      <button class="screen-tab active" id="tab-activity" onclick="switchPage('activity',null)">Activity</button>
+      <button class="screen-tab" id="tab-analytics" onclick="switchPage('analytics',null)">Analytics</button>
+      <button class="screen-tab" id="tab-leaderboard" onclick="switchPage('leaderboard',null)">Leaderboard</button>
+    </div>
+    <button class="btn-ghost">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Export
+    </button>
+    <button class="btn-primary">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      Generate Report
+    </button>
+  </div>
+</header>
+
+<!-- ═════════════════════════ ACTIVITY PAGE ═════════════════════════ -->
+<div class="page active" id="page-activity">
+
+  <!-- Functional filter bar -->
+  <div class="filter-row">
+    <span class="filter-label">Period</span>
+    <button class="period-pill active" onclick="setActivityPeriod(this,'week')">This week</button>
+    <button class="period-pill" onclick="setActivityPeriod(this,'lastweek')">Last week</button>
+    <button class="period-pill" onclick="setActivityPeriod(this,'4weeks')">4 weeks</button>
+    <button class="period-pill" onclick="setActivityPeriod(this,'8weeks')">8 weeks</button>
+    <div class="filter-sep"></div>
+    <span class="filter-label">Type</span>
+    <button class="type-chip active" data-type="checkin" onclick="toggleFeedType(this)"><span class="dot" style="background:#0e9f8a;"></span>Check-ins</button>
+    <button class="type-chip active" data-type="meeting" onclick="toggleFeedType(this)"><span class="dot" style="background:#2563eb;"></span>Meetings</button>
+    <button class="type-chip active" data-type="call" onclick="toggleFeedType(this)"><span class="dot" style="background:#7c3aed;"></span>Phone calls</button>
+    <button class="type-chip active" data-type="deal" onclick="toggleFeedType(this)"><span class="dot" style="background:#059669;"></span>Deals</button>
+    <button class="type-chip active" data-type="task" onclick="toggleFeedType(this)"><span class="dot" style="background:#dc2626;"></span>Tasks</button>
+    <button class="type-chip active" data-type="note" onclick="toggleFeedType(this)"><span class="dot" style="background:#d97706;"></span>Notes</button>
+  </div>
+
+  <!-- Visit summary table -->
+  <div>
+    <div class="sec-head"><span class="sec-title">Visit summary</span></div>
+    <div class="tbl-wrap">
+      <table class="data-table" id="visit-summary-table">
+        <thead><tr>
+          <th>Time period</th><th>Avg visits / day</th><th>Total visits</th>
+          <th>Unique visits</th><th>Check-ins</th><th>Appt booked</th><th>Demos done</th><th>Avg time on site</th>
+        </tr></thead>
+        <tbody id="visit-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- KPI tiles -->
+  <div>
+    <div class="sec-head"><span class="sec-title" id="kpi-period-label">This week's touchpoints</span></div>
+    <div class="kpi-grid" id="kpi-grid"></div>
+  </div>
+
+  <!-- Feed + right panel -->
+  <div class="act-grid">
+    <div class="feed-wrap">
+      <div class="feed-hd">
+        <div class="feed-search">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9aa3b2" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="feed-search-input" placeholder="Search activity…" oninput="filterFeedSearch(this.value)"/>
+        </div>
+        <div class="f-chips">
+          <button class="f-chip active" data-ftype="checkin" onclick="toggleFeedChip(this)">Check-ins</button>
+          <button class="f-chip active" data-ftype="meeting" onclick="toggleFeedChip(this)">Meetings</button>
+          <button class="f-chip active" data-ftype="call" onclick="toggleFeedChip(this)">Calls</button>
+          <button class="f-chip active" data-ftype="deal" onclick="toggleFeedChip(this)">Deals</button>
+          <button class="f-chip active" data-ftype="task" onclick="toggleFeedChip(this)">Tasks</button>
+        </div>
+      </div>
+      <div class="timeline" id="timeline-feed"></div>
+    </div>
+    <div class="right-panel">
+      <div class="panel-card">
+        <div class="sec-head" style="margin-bottom:4px;"><span class="sec-title">Activity mix</span></div>
+        <p style="font-size:11px;color:var(--text-muted);margin-bottom:12px;">Distribution by action type</p>
+        <div style="position:relative;width:100%;height:170px;"><canvas id="actDonut" role="img" aria-label="Activity breakdown donut">Check-ins 36%, Notes 57%, Tasks 4%, Other 3%</canvas></div>
+        <div class="leg-row" style="margin-top:10px;gap:8px;">
+          <span class="leg"><span class="leg-sq" style="background:#0e9f8a;"></span>Check-ins 36%</span>
+          <span class="leg"><span class="leg-sq" style="background:#d97706;"></span>Notes 57%</span>
+          <span class="leg"><span class="leg-sq" style="background:#dc2626;"></span>Tasks 4%</span>
+          <span class="leg"><span class="leg-sq" style="background:#2563eb;"></span>Other 3%</span>
+        </div>
+      </div>
+      <div class="panel-card">
+        <div class="sec-head" style="margin-bottom:10px;"><span class="sec-title">Quick stats</span></div>
+        <div class="qs-row"><span style="font-size:12px;color:var(--text-secondary);">Avg check-ins / rep</span><span style="font-size:13px;font-weight:700;">117</span></div>
+        <div class="qs-row"><span style="font-size:12px;color:var(--text-secondary);">Unique sites visited</span><span style="font-size:13px;font-weight:700;">41</span></div>
+        <div class="qs-row"><span style="font-size:12px;color:var(--text-secondary);">Deal conversion rate</span><span style="font-size:13px;font-weight:700;color:var(--green);">46%</span></div>
+        <div class="qs-row"><span style="font-size:12px;color:var(--text-secondary);">Reps active today</span><span style="font-size:13px;font-weight:700;">4 / 6</span></div>
+        <div class="qs-row"><span style="font-size:12px;color:var(--text-secondary);">Pipeline value</span><span style="font-size:13px;font-weight:700;color:var(--accent);">$92,800</span></div>
+      </div>
+    </div>
+  </div>
+</div><!-- /activity -->
+
+<!-- ═════════════════════════ ANALYTICS PAGE ═════════════════════════ -->
+<div class="page" id="page-analytics">
+
+  <!-- Functional filter bar -->
+  <div class="filter-row">
+    <span class="filter-label">View</span>
+    <div class="view-pills" id="analytics-view-pills">
+      <button class="view-pill active" onclick="setAnalyticsView(this,'type')">By type</button>
+      <button class="view-pill" onclick="setAnalyticsView(this,'form')">By form</button>
+      <button class="view-pill" onclick="setAnalyticsView(this,'dealstage')">By deal stage</button>
+      <button class="view-pill" onclick="setAnalyticsView(this,'callresult')">By call result</button>
+    </div>
+    <div class="filter-sep"></div>
+    <span class="filter-label">Group by</span>
+    <button class="period-pill active" onclick="setAnalyticsPeriod(this,'week')">By week</button>
+    <button class="period-pill" onclick="setAnalyticsPeriod(this,'month')">By month</button>
+    <div class="filter-sep"></div>
+    <span class="filter-label">Reps</span>
+    <button class="type-chip active" data-rep="all" onclick="toggleRepFilter(this)">All reps</button>
+    <button class="type-chip" data-rep="JK" onclick="toggleRepFilter(this)">J. Kandji</button>
+    <button class="type-chip" data-rep="AC" onclick="toggleRepFilter(this)">A. Clack</button>
+    <button class="type-chip" data-rep="RK" onclick="toggleRepFilter(this)">R. Kelly</button>
+  </div>
+
+  <!-- Totals -->
+  <div>
+    <div class="sec-head"><span class="sec-title" id="analytics-totals-label">Total interactions — full period</span></div>
+    <div class="totals-grid" id="analytics-totals"></div>
+  </div>
+
+  <!-- Trend chart -->
+  <div class="chart-card">
+    <div class="chart-hd">
+      <div>
+        <div class="chart-title" id="trend-chart-title">Interactions over time</div>
+        <div class="chart-sub">Weekly trend · Oct 2025 – Apr 2026 · California</div>
+      </div>
+      <div class="chart-toggles">
+        <button class="ctog active" onclick="setChartType(this,'line')">Area</button>
+        <button class="ctog" onclick="setChartType(this,'bar')">Bar</button>
+      </div>
+    </div>
+    <div class="leg-row" id="trend-legend"></div>
+    <div style="position:relative;width:100%;height:300px;"><canvas id="trendChart" role="img" aria-label="Trend chart">Interaction trends over time.</canvas></div>
+  </div>
+
+  <div class="charts-equal">
+    <div class="chart-card">
+      <div class="chart-title">Sales rep productivity</div>
+      <div class="chart-sub">Total visits · Appointments booked · Activity — this period</div>
+      <div class="leg-row"><span class="leg"><span class="leg-sq" style="background:#0e9f8a;"></span>Total visits</span><span class="leg"><span class="leg-sq" style="background:#2563eb;"></span>Appt booked</span><span class="leg"><span class="leg-sq" style="background:#d97706;"></span>Activity</span></div>
+      <div style="position:relative;width:100%;height:260px;"><canvas id="agentBar" role="img" aria-label="Rep productivity chart">Shows visits, appointments, activity per rep.</canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Activity breakdown</div>
+      <div class="chart-sub" id="breakdown-sub">Full period distribution by type</div>
+      <div style="position:relative;width:100%;height:220px;"><canvas id="bigDonut" role="img" aria-label="Activity breakdown donut">Notes 57%, Check-ins 36%, Tasks 4%, Other 3%.</canvas></div>
+      <div class="leg-row" style="margin-top:10px;gap:8px;" id="donut-legend"></div>
+    </div>
+  </div>
+</div><!-- /analytics -->
+
+<!-- ═════════════════════════ LEADERBOARD PAGE ═════════════════════════ -->
+<div class="page" id="page-leaderboard">
+
+  <div class="lb-controls">
+    <div>
+      <div style="font-size:16px;font-weight:700;color:var(--text-primary);letter-spacing:-.3px;">Sales rep rankings</div>
+      <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">Ranked by deals closed · activity · visits · pipeline</div>
+    </div>
+    <div class="lb-period-tabs">
+      <button class="lb-period-tab active" onclick="setLbPeriod(this,'week')">This week</button>
+      <button class="lb-period-tab" onclick="setLbPeriod(this,'lastweek')">Last week</button>
+      <button class="lb-period-tab" onclick="setLbPeriod(this,'4weeks')">4 weeks</button>
+      <button class="lb-period-tab" onclick="setLbPeriod(this,'8weeks')">8 weeks</button>
+    </div>
+  </div>
+
+  <!-- Danger banner -->
+  <div class="danger-banner" id="danger-banner">
+    <div class="danger-icon-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.5" style="width:18px;height:18px;"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+    </div>
+    <div>
+      <div class="danger-title" id="danger-title">Danger zone — reps needing attention</div>
+      <div class="danger-desc">These sales reps are flagged for critically low performance. Immediate coaching or follow-up is recommended.</div>
+      <div class="danger-tags" id="danger-tags"></div>
+    </div>
+  </div>
+
+  <!-- Full ranking table -->
+  <div>
+    <div class="sec-head"><span class="sec-title">Full ranking — <span id="lb-period-label">this week</span></span></div>
+    <div class="lb-table-card" style="overflow:auto;">
+      <table class="lb-table">
+        <thead><tr>
+          <th style="width:60px;text-align:center;">Rank</th>
+          <th>Sales rep</th>
+          <th style="text-align:right;">Visits</th>
+          <th style="text-align:right;">Unique visits</th>
+          <th style="text-align:right;">Activity</th>
+          <th style="text-align:right;">Appt booked</th>
+          <th style="text-align:right;">Deals closed</th>
+          <th style="text-align:right;">Deal value</th>
+          <th style="text-align:right;">Pipeline</th>
+          <th style="text-align:center;">Status</th>
+        </tr></thead>
+        <tbody id="lb-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 4 KPI mini card grids -->
+  <div class="lb-kpi-grid" id="lb-kpi-cards"></div>
+
+  <!-- Radar -->
+  <div class="radar-card">
+    <div class="chart-hd" style="margin-bottom:4px;">
+      <div>
+        <div class="chart-title">Performance radar — top 5 reps</div>
+        <div class="chart-sub">5 KPI dimensions normalized · <span id="radar-period-label">this week</span></div>
+      </div>
+    </div>
+    <div style="position:relative;width:100%;max-width:520px;height:340px;margin:0 auto;">
+      <canvas id="radarChart" role="img" aria-label="Radar chart comparing top reps">Radar of 5 KPI dimensions per rep.</canvas>
+    </div>
+  </div>
+
+</div><!-- /leaderboard -->
+
+</div><!-- /main -->
+</div><!-- /shell -->
+
+<script>
+/* ══ DATA ══ */
+const REPS = [
+  { id:'JK', name:'Jake Kandji',   first:'Jake',  region:'West Hollywood, CA', color:'#0e9f8a', bg:'#d1fae5', tc:'#065f46',
+    avatar:'https://api.dicebear.com/7.x/avataaars/svg?seed=jake&backgroundColor=d1fae5',
+    w:{visits:38,unique:28,activity:94,appt:14,deals:3,dealVal:18400,pipeline:28000},
+    lw:{visits:35,unique:25,activity:88,appt:12,deals:2,dealVal:12000,pipeline:24000},
+    w4:{visits:142,unique:98,activity:361,appt:52,deals:9,dealVal:52400,pipeline:68000},
+    w8:{visits:276,unique:181,activity:692,appt:96,deals:16,dealVal:94800,pipeline:112000}},
+  { id:'AC', name:'Autumn Clack',  first:'Autumn',region:'Santa Monica, CA',   color:'#2563eb', bg:'#dbeafe', tc:'#1e40af',
+    avatar:'https://api.dicebear.com/7.x/avataaars/svg?seed=autumn&backgroundColor=dbeafe',
+    w:{visits:30,unique:22,activity:81,appt:11,deals:2,dealVal:9600,pipeline:19200},
+    lw:{visits:28,unique:20,activity:76,appt:10,deals:2,dealVal:8800,pipeline:17600},
+    w4:{visits:118,unique:82,activity:312,appt:42,deals:7,dealVal:36400,pipeline:54800},
+    w8:{visits:224,unique:154,activity:598,appt:80,deals:13,dealVal:68000,pipeline:98400}},
+  { id:'RK', name:'Ryan Kelly',    first:'Ryan',  region:'Pasadena, CA',       color:'#7c3aed', bg:'#ede9fe', tc:'#5b21b6',
+    avatar:'https://api.dicebear.com/7.x/avataaars/svg?seed=ryan&backgroundColor=ede9fe',
+    w:{visits:26,unique:19,activity:72,appt:9,deals:1,dealVal:4800,pipeline:14400},
+    lw:{visits:24,unique:17,activity:68,appt:8,deals:2,dealVal:9200,pipeline:16800},
+    w4:{visits:104,unique:71,activity:278,appt:34,deals:5,dealVal:26000,pipeline:44000},
+    w8:{visits:196,unique:132,activity:530,appt:64,deals:9,dealVal:48400,pipeline:78400}},
+  { id:'BT', name:'Brooke Turner', first:'Brooke',region:'Glendale, CA',       color:'#059669', bg:'#d1fae5', tc:'#064e3b',
+    avatar:'https://api.dicebear.com/7.x/avataaars/svg?seed=brooke&backgroundColor=d1fae5',
+    w:{visits:22,unique:16,activity:65,appt:7,deals:1,dealVal:4200,pipeline:11200},
+    lw:{visits:20,unique:14,activity:61,appt:7,deals:1,dealVal:4800,pipeline:10400},
+    w4:{visits:88,unique:60,activity:244,appt:28,deals:4,dealVal:20800,pipeline:36800},
+    w8:{visits:164,unique:112,activity:466,appt:52,deals:7,dealVal:37600,pipeline:62400}},
+  { id:'DC', name:'Derek Collins', first:'Derek', region:'San Diego, CA',      color:'#d97706', bg:'#fef3c7', tc:'#78350f',
+    danger:true,
+    avatar:'https://api.dicebear.com/7.x/avataaars/svg?seed=derek&backgroundColor=fef3c7',
+    w:{visits:3,unique:2,activity:12,appt:1,deals:0,dealVal:0,pipeline:0},
+    lw:{visits:14,unique:10,activity:48,appt:5,deals:1,dealVal:3200,pipeline:6400},
+    w4:{visits:58,unique:38,activity:188,appt:20,deals:3,dealVal:14400,pipeline:28800},
+    w8:{visits:112,unique:74,activity:360,appt:38,deals:5,dealVal:26000,pipeline:48000}},
+  { id:'MW', name:'Marcus Webb',   first:'Marcus',region:'San Francisco, CA',  color:'#dc2626', bg:'#fee2e2', tc:'#7f1d1d',
+    danger:true,
+    avatar:'https://api.dicebear.com/7.x/avataaars/svg?seed=marcus&backgroundColor=fee2e2',
+    w:{visits:1,unique:1,activity:3,appt:0,deals:0,dealVal:0,pipeline:0},
+    lw:{visits:10,unique:8,activity:38,appt:3,deals:0,dealVal:0,pipeline:4200},
+    w4:{visits:44,unique:29,activity:148,appt:14,deals:2,dealVal:9600,pipeline:18000},
+    w8:{visits:88,unique:58,activity:296,appt:28,deals:3,dealVal:14400,pipeline:32000}}
+];
+
+const PK_MAP={week:'w',lastweek:'lw','4weeks':'w4','8weeks':'w8'};
+const PK_LABELS={week:'this week',lastweek:'last week','4weeks':'4 weeks','8weeks':'8 weeks'};
+
+const VISIT_DATA={
+  week:{avg:'8.4',total:59,unique:41,checkins:59,appt:14,demos:14,time:'41 min',avgD:'↑12%',uniqD:'↑8%'},
+  lastweek:{avg:'7.5',total:53,unique:38,checkins:53,appt:11,demos:11,time:'38 min',avgD:'',uniqD:''},
+  '4weeks':{avg:'7.9',total:221,unique:152,checkins:221,appt:52,demos:52,time:'39 min',avgD:'↑8%',uniqD:'↑5%'},
+  '8weeks':{avg:'7.2',total:403,unique:271,checkins:403,appt:91,demos:91,time:'37 min',avgD:'↓3%',uniqD:'↓2%'}
+};
+
+const KPI_DEFS=[
+  {key:'checkins',label:'Check-ins',icon:'pin',color:'#0e9f8a',bg:'#d1fae5',
+   data:{week:587,lastweek:521,w4:2210,w8:4030},trend:{week:'+12%',lastweek:'+5%',w4:'+8%',w8:'-3%'},up:{week:true,lastweek:true,w4:true,w8:false}},
+  {key:'phone',label:'Phone calls',icon:'phone',color:'#7c3aed',bg:'#ede9fe',
+   data:{week:4,lastweek:6,w4:18,w8:38},trend:{week:'-33%',lastweek:'+20%',w4:'+5%',w8:'+2%'},up:{week:false,lastweek:true,w4:true,w8:true}},
+  {key:'email',label:'Emails',icon:'email',color:'#d97706',bg:'#fef3c7',
+   data:{week:42,lastweek:39,w4:168,w8:310},trend:{week:'+7%',lastweek:'-3%',w4:'+11%',w8:'+6%'},up:{week:true,lastweek:false,w4:true,w8:true}},
+  {key:'texts',label:'Text messages',icon:'chat',color:'#0369a1',bg:'#e0f2fe',
+   data:{week:12,lastweek:10,w4:48,w8:88},trend:{week:'+20%',lastweek:'+15%',w4:'+9%',w8:'+4%'},up:{week:true,lastweek:true,w4:true,w8:true}},
+  {key:'meetings',label:'Meetings',icon:'people',color:'#2563eb',bg:'#dbeafe',
+   data:{week:1,lastweek:2,w4:8,w8:14},trend:{week:'-50%',lastweek:'-20%',w4:'+10%',w8:'+5%'},up:{week:false,lastweek:false,w4:true,w8:true}},
+  {key:'deals',label:'Deals progressed',icon:'dollar',color:'#059669',bg:'#d1fae5',
+   data:{week:1,lastweek:1,w4:6,w8:11},trend:{week:'—',lastweek:'—',w4:'+20%',w8:'+10%'},up:{week:null,lastweek:null,w4:true,w8:true}},
+  {key:'tasks',label:'Tasks',icon:'check',color:'#dc2626',bg:'#fee2e2',
+   data:{week:64,lastweek:56,w4:234,w8:448},trend:{week:'+14%',lastweek:'+8%',w4:'+12%',w8:'+7%'},up:{week:true,lastweek:true,w4:true,w8:true}},
+  {key:'notes',label:'Notes',icon:'file',color:'#d97706',bg:'#fef3c7',
+   data:{week:923,lastweek:879,w4:3600,w8:6800},trend:{week:'+5%',lastweek:'+2%',w4:'+8%',w8:'+4%'},up:{week:true,lastweek:true,w4:true,w8:true}}
+];
+
+const ICONS={
+  pin:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>`,
+  phone:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 014.85 13a19.79 19.79 0 01-3.07-8.67A2 2 0 013.77 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l.91-.91a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>`,
+  email:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>`,
+  chat:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>`,
+  people:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>`,
+  dollar:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>`,
+  check:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>`,
+  file:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>`
+};
+
+const FEED_ITEMS=[
+  {type:'checkin',date:'Apr 13',time:'11:40 am',rep:'JK',repName:'Jake Kandji',body:'Checked in at <strong>The POS Depot — Sunset Blvd</strong>',loc:'West Hollywood, CA',typeLabel:'Check-in · 4 min',tc:'#065f46',bg:'#d1fae5',color:'#0e9f8a'},
+  {type:'meeting',date:'Apr 13',time:'10:15 am',rep:'AC',repName:'Autumn Clack',body:'On-site demo at <strong>La Vita Coffee — Santa Monica</strong>. Showed POS checkout flow and inventory module.',loc:'Santa Monica, CA',typeLabel:'On-site · 13 min',tc:'#1e40af',bg:'#dbeafe',color:'#2563eb'},
+  {type:'deal',date:'Apr 13',time:'9:02 am',rep:'BT',repName:'Brooke Turner',body:'Progressed deal with <strong>Burrito Bros — Glendale</strong> to <em>Proposal Sent</em>. Est. value: $4,800.',loc:'Glendale, CA',typeLabel:'Deal progressed',tc:'#064e3b',bg:'#d1fae5',color:'#059669'},
+  {type:'call',date:'Apr 12',time:'4:45 pm',rep:'RK',repName:'Ryan Kelly',body:'Follow-up call with <strong>Fresh Eats — Pasadena</strong>. Discussed POS pricing and upgrade timeline.',loc:'Outbound · Pasadena, CA',typeLabel:'Phone · 8 min',tc:'#5b21b6',bg:'#ede9fe',color:'#7c3aed'},
+  {type:'task',date:'Apr 12',time:'2:30 pm',rep:'JK',repName:'Jake Kandji',body:'Completed follow-up task: Send hardware quote to <strong>Merchant Mart — Hollywood</strong>.',loc:'Hollywood, CA',typeLabel:'Task completed',tc:'#7f1d1d',bg:'#fee2e2',color:'#dc2626'},
+  {type:'checkin',date:'Apr 12',time:'11:00 am',rep:'AC',repName:'Autumn Clack',body:'Checked in at <strong>Blue Sky Café — Venice Beach</strong>. Demonstrated card reader setup.',loc:'Venice Beach, CA',typeLabel:'Check-in · 22 min',tc:'#1e40af',bg:'#dbeafe',color:'#2563eb'},
+];
+
+/* ══ State ══ */
+let activityPeriod='week';
+let analyticsPeriod='week';
+let analyticsView='type';
+let lbPeriod='w';
+let currentChartType='line';
+let activeFeedTypes=new Set(['checkin','meeting','call','deal','task','note']);
+let trendChartInst=null,agentChartInst=null,donutChartInst=null,radarChartInst=null;
+
+/* ══ ACTIVITY PAGE ══ */
+function renderVisitTable(pk){
+  const keys=['week','lastweek','4weeks','8weeks'];
+  const labels={week:'This week',lastweek:'Last week','4weeks':'4 weeks','8weeks':'8 weeks'};
+  const dates={week:'Apr 12 – Apr 18',lastweek:'Apr 5 – Apr 11','4weeks':'Mar 22 – Apr 18','8weeks':'Feb 22 – Apr 18'};
+  const tbody=document.getElementById('visit-tbody');
+  tbody.innerHTML=keys.map(k=>{
+    const d=VISIT_DATA[k];
+    const avgDelta=d.avgD?`<span class="delta ${d.avgD.startsWith('↑')?'d-up':'d-dn'}">${d.avgD}</span>`:'';
+    const uniqDelta=d.uniqD?`<span class="delta ${d.uniqD.startsWith('↑')?'d-up':'d-dn'}">${d.uniqD}</span>`:'';
+    const isActive=k===pk;
+    return`<tr style="${isActive?'background:#f0f7ff;':''}">`+
+      `<td><div class="p-label" style="${isActive?'color:var(--accent);':''}">${labels[k]}</div><div class="p-sub">${dates[k]}</div></td>`+
+      `<td>${d.avg}${avgDelta}</td><td>${d.total}</td><td>${d.unique}${uniqDelta}</td>`+
+      `<td>${d.checkins}</td><td>${d.appt}</td><td>${d.demos}</td><td>${d.time}</td>`+
+      `</tr>`;
+  }).join('');
+}
+
+function renderKPITiles(pk){
+  // normalise period key to match KPI_DEFS keys (week/lastweek/w4/w8)
+  const pkMap={'week':'week','lastweek':'lastweek','4weeks':'w4','8weeks':'w8'};
+  const k2=pkMap[pk]||'week';
+  const grid=document.getElementById('kpi-grid');
+  const label={week:"This week's",lastweek:"Last week's",'4weeks':"4-week",'8weeks':"8-week"};
+  document.getElementById('kpi-period-label').textContent=`${label[pk]||''} touchpoints`;
+  grid.innerHTML=KPI_DEFS.map(k=>{
+    const val=(k.data[k2]!==undefined?k.data[k2]:k.data.week);
+    const trend=(k.trend[k2]!==undefined?k.trend[k2]:'');
+    const isUp=(k.up[k2]!==undefined?k.up[k2]:null);
+    const trendHtml=isUp===null?`<span style="color:var(--text-muted);">${trend}</span>`
+      :isUp?`<span class="t-up">↑ ${trend.replace(/[↑↓+\-]/g,'')}</span> vs prev period`
+           :`<span class="t-dn">↓ ${trend.replace(/[↑↓+\-]/g,'')}</span> vs prev period`;
+    return`<div class="kpi-tile">
+      <div class="kpi-tile-hd"><div class="kpi-icon" style="background:${k.bg};">${ICONS[k.icon].replace('stroke="currentColor"',`stroke="${k.color}"`)}</div><span class="kpi-lbl">${k.label}</span></div>
+      <div class="kpi-val">${val.toLocaleString()}</div>
+      <div class="kpi-foot">${trendHtml}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderFeed(){
+  const feed=document.getElementById('timeline-feed');
+  const searchVal=(document.getElementById('feed-search-input')||{}).value||'';
+  feed.innerHTML=FEED_ITEMS.map((item,idx)=>{
+    const rep=REPS.find(r=>r.id===item.rep)||{bg:'#f1f5f9',tc:'#475569'};
+    const visible=activeFeedTypes.has(item.type)&&(searchVal===''||item.body.toLowerCase().includes(searchVal.toLowerCase())||item.repName.toLowerCase().includes(searchVal.toLowerCase()));
+    return`<div class="tl-item" data-type="${item.type}" style="${visible?'':'display:none;'}">
+      <div class="tl-time-col"><div class="tl-date-txt">${item.date}</div><div class="tl-time-txt">${item.time}</div></div>
+      <div class="tl-track"><div class="tl-dot" style="background:${item.color};box-shadow:0 0 0 3px ${item.color}33;"></div>${idx<FEED_ITEMS.length-1?'<div class="tl-line"></div>':''}</div>
+      <div class="tl-card">
+        <div class="tl-hd">
+          <div class="tl-av-sm" style="background:${rep.bg};color:${rep.tc};">
+            <img src="${rep.avatar||''}" alt="${item.repName}" data-fb="${item.rep}" data-bg="${rep.bg}" data-tc="${rep.tc}" data-sz="28"
+              style="width:28px;height:28px;border-radius:50%;object-fit:cover;display:block;" onerror="imgFallback(this)"/>
+          </div>
+          <span class="tl-agent">${item.repName}</span>
+          <span class="tl-type-badge" style="background:${item.bg};color:${item.tc};">${item.typeLabel}</span>
+        </div>
+        <div class="tl-body">${item.body}</div>
+        <div class="tl-loc"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>${item.loc}</div>
+        <div class="tl-acts"><button class="tl-btn">Details</button><button class="tl-btn">Comment</button><button class="tl-btn">Return visit</button></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function setActivityPeriod(el,pk){
+  document.querySelectorAll('#page-activity .period-pill').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  activityPeriod=pk;
+  renderVisitTable(pk);
+  renderKPITiles(pk);
+}
+
+function toggleFeedType(el){
+  el.classList.toggle('active');
+  const t=el.dataset.type;
+  if(activeFeedTypes.has(t))activeFeedTypes.delete(t);else activeFeedTypes.add(t);
+  // sync feed chips
+  document.querySelectorAll('.f-chip').forEach(c=>{if(c.dataset.ftype===t)c.classList.toggle('active',activeFeedTypes.has(t));});
+  renderFeed();
+}
+
+function toggleFeedChip(el){
+  el.classList.toggle('active');
+  const t=el.dataset.ftype;
+  if(activeFeedTypes.has(t))activeFeedTypes.delete(t);else activeFeedTypes.add(t);
+  // sync type chips
+  document.querySelectorAll('.type-chip').forEach(c=>{if(c.dataset.type===t)c.classList.toggle('active',activeFeedTypes.has(t));});
+  renderFeed();
+}
+
+function filterFeedSearch(val){renderFeed();}
+
+/* ══ ANALYTICS PAGE ══ */
+const ANALYTICS_DATA={
+  type:{
+    week:{
+      totals:[{label:'Check-ins',val:587,pct:'35.9',bg:'#0c3547'},{label:'Phone calls',val:4,pct:'0.2',bg:'#4a1d96'},{label:'Emails',val:42,pct:'2.6',bg:'#7c2d12'},{label:'Texts',val:12,pct:'0.7',bg:'#075985'},{label:'Meetings',val:1,pct:'0.1',bg:'#1e3a5f'},{label:'Deals',val:1,pct:'0.1',bg:'#14532d'},{label:'Tasks',val:64,pct:'3.9',bg:'#7f1d1d'},{label:'Notes',val:923,pct:'56.5',bg:'#78350f'}],
+      donut:{labels:['Check-ins','Notes','Tasks','Emails','Texts','Phone','Meetings','Deals'],data:[587,923,64,42,12,4,1,1]}
+    },
+    month:{
+      totals:[{label:'Check-ins',val:2210,pct:'36.1',bg:'#0c3547'},{label:'Phone calls',val:16,pct:'0.3',bg:'#4a1d96'},{label:'Emails',val:168,pct:'2.7',bg:'#7c2d12'},{label:'Texts',val:48,pct:'0.8',bg:'#075985'},{label:'Meetings',val:8,pct:'0.1',bg:'#1e3a5f'},{label:'Deals',val:6,pct:'0.1',bg:'#14532d'},{label:'Tasks',val:234,pct:'3.8',bg:'#7f1d1d'},{label:'Notes',val:3432,pct:'56.1',bg:'#78350f'}],
+      donut:{labels:['Check-ins','Notes','Tasks','Emails','Texts','Phone','Meetings','Deals'],data:[2210,3432,234,168,48,16,8,6]}
+    }
+  },
+  dealstage:{
+    week:{
+      totals:[{label:'Prospecting',val:24,pct:'38.1',bg:'#1e3a5f'},{label:'Qualified',val:18,pct:'28.6',bg:'#14532d'},{label:'Proposal',val:12,pct:'19.0',bg:'#4a1d96'},{label:'Negotiation',val:6,pct:'9.5',bg:'#7c2d12'},{label:'Closed Won',val:2,pct:'3.2',bg:'#065f46'},{label:'Closed Lost',val:1,pct:'1.6',bg:'#7f1d1d'},{label:'On Hold',val:0,pct:'0',bg:'#374151'},{label:'No Contact',val:0,pct:'0',bg:'#4b5563'}],
+      donut:{labels:['Prospecting','Qualified','Proposal','Negotiation','Closed Won','Closed Lost'],data:[24,18,12,6,2,1]}
+    },
+    month:{
+      totals:[{label:'Prospecting',val:98,pct:'38.4',bg:'#1e3a5f'},{label:'Qualified',val:72,pct:'28.2',bg:'#14532d'},{label:'Proposal',val:48,pct:'18.8',bg:'#4a1d96'},{label:'Negotiation',val:24,pct:'9.4',bg:'#7c2d12'},{label:'Closed Won',val:9,pct:'3.5',bg:'#065f46'},{label:'Closed Lost',val:4,pct:'1.6',bg:'#7f1d1d'},{label:'On Hold',val:1,pct:'0.4',bg:'#374151'},{label:'No Contact',val:0,pct:'0',bg:'#4b5563'}],
+      donut:{labels:['Prospecting','Qualified','Proposal','Negotiation','Closed Won','Closed Lost'],data:[98,72,48,24,9,4]}
+    }
+  },
+  callresult:{
+    week:{
+      totals:[{label:'Connected',val:3,pct:'75',bg:'#065f46'},{label:'Voicemail',val:1,pct:'25',bg:'#1e3a5f'},{label:'No Answer',val:0,pct:'0',bg:'#374151'},{label:'Wrong #',val:0,pct:'0',bg:'#7f1d1d'},{label:'Callback',val:2,pct:'—',bg:'#4a1d96'},{label:'Follow-up',val:1,pct:'—',bg:'#7c2d12'},{label:'Demo booked',val:1,pct:'—',bg:'#075985'},{label:'Hung up',val:0,pct:'0',bg:'#374151'}],
+      donut:{labels:['Connected','Voicemail','No Answer','Other'],data:[3,1,0,0]}
+    },
+    month:{
+      totals:[{label:'Connected',val:12,pct:'75',bg:'#065f46'},{label:'Voicemail',val:3,pct:'18.8',bg:'#1e3a5f'},{label:'No Answer',val:1,pct:'6.3',bg:'#374151'},{label:'Wrong #',val:0,pct:'0',bg:'#7f1d1d'},{label:'Callback',val:5,pct:'—',bg:'#4a1d96'},{label:'Follow-up',val:4,pct:'—',bg:'#7c2d12'},{label:'Demo booked',val:3,pct:'—',bg:'#075985'},{label:'Hung up',val:0,pct:'0',bg:'#374151'}],
+      donut:{labels:['Connected','Voicemail','No Answer'],data:[12,3,1]}
+    }
+  },
+  form:{
+    week:{
+      totals:[{label:'POS Quote Form',val:18,pct:'42.9',bg:'#0c3547'},{label:'Site Survey',val:12,pct:'28.6',bg:'#4a1d96'},{label:'Demo Request',val:8,pct:'19.0',bg:'#14532d'},{label:'Support Ticket',val:3,pct:'7.1',bg:'#7c2d12'},{label:'Return Visit',val:1,pct:'2.4',bg:'#075985'},{label:'Info Gather',val:0,pct:'0',bg:'#374151'},{label:'Competitor Log',val:0,pct:'0',bg:'#4b5563'},{label:'Other',val:0,pct:'0',bg:'#374151'}],
+      donut:{labels:['POS Quote','Site Survey','Demo Request','Support','Return Visit'],data:[18,12,8,3,1]}
+    },
+    month:{
+      totals:[{label:'POS Quote Form',val:72,pct:'43.1',bg:'#0c3547'},{label:'Site Survey',val:48,pct:'28.7',bg:'#4a1d96'},{label:'Demo Request',val:30,pct:'18.0',bg:'#14532d'},{label:'Support Ticket',val:12,pct:'7.2',bg:'#7c2d12'},{label:'Return Visit',val:4,pct:'2.4',bg:'#075985'},{label:'Info Gather',val:1,pct:'0.6',bg:'#374151'},{label:'Competitor Log',val:0,pct:'0',bg:'#4b5563'},{label:'Other',val:0,pct:'0',bg:'#374151'}],
+      donut:{labels:['POS Quote','Site Survey','Demo Request','Support','Return Visit','Info Gather'],data:[72,48,30,12,4,1]}
+    }
+  }
+};
+
+const TREND_DATA={
+  week:{
+    labels:['Oct 6','Oct 20','Nov 3','Nov 17','Dec 1','Dec 15','Dec 29','Jan 12','Jan 26','Feb 9','Feb 23','Mar 9','Mar 23','Apr 6'],
+    datasets:[
+      {label:'Notes',data:[56,38,18,60,78,80,45,100,148,30,28,48,44,30],color:'#d97706',dash:[]},
+      {label:'Check-ins',data:[48,34,15,28,12,62,22,44,52,18,24,38,42,28],color:'#0e9f8a',dash:[]},
+      {label:'Tasks',data:[2,4,1,6,4,8,3,12,10,2,4,6,5,3],color:'#dc2626',dash:[4,3]},
+      {label:'Phone',data:[0,2,0,8,0,4,0,14,6,0,2,4,2,1],color:'#7c3aed',dash:[4,3]}
+    ]
+  },
+  month:{
+    labels:['Oct','Nov','Dec','Jan','Feb','Mar','Apr'],
+    datasets:[
+      {label:'Notes',data:[94,138,203,248,58,92,74],color:'#d97706',dash:[]},
+      {label:'Check-ins',data:[82,43,74,96,42,80,70],color:'#0e9f8a',dash:[]},
+      {label:'Tasks',data:[6,7,12,22,6,10,8],color:'#dc2626',dash:[4,3]},
+      {label:'Phone',data:[2,8,4,20,2,6,3],color:'#7c3aed',dash:[4,3]}
+    ]
+  }
+};
+
+const DONUT_COLORS=['#0e9f8a','#d97706','#dc2626','#2563eb','#0369a1','#7c3aed','#059669','#9333ea'];
+
+function renderAnalyticsTotals(){
+  const viewKey=analyticsView==='type'?'type':analyticsView==='dealstage'?'dealstage':analyticsView==='callresult'?'callresult':'form';
+  const pk=analyticsPeriod;
+  const data=ANALYTICS_DATA[viewKey][pk]||ANALYTICS_DATA[viewKey].week;
+  document.getElementById('analytics-totals').innerHTML=data.totals.map(t=>
+    `<div class="tot-tile" style="background:${t.bg};color:#fff;">
+      <div class="tot-lbl">${t.label}</div>
+      <div class="tot-val">${t.val.toLocaleString()}</div>
+      <div class="tot-sub">${t.pct&&t.pct!=='—'?t.pct+'% of total':t.val===0?'No data':'—'}</div>
+    </div>`
+  ).join('');
+}
+
+function renderTrendChart(){
+  const data=TREND_DATA[analyticsPeriod]||TREND_DATA.week;
+  if(trendChartInst)trendChartInst.destroy();
+  const isBar=currentChartType==='bar';
+  trendChartInst=new Chart(document.getElementById('trendChart'),{
+    type:isBar?'bar':'line',
+    data:{labels:data.labels,datasets:data.datasets.map(ds=>({
+      label:ds.label,data:ds.data,borderColor:ds.color,
+      backgroundColor:isBar?ds.color+'cc':ds.color+'18',
+      tension:isBar?0:.4,
+      fill:!isBar&&ds.dash.length===0,
+      pointRadius:isBar?0:2.5,
+      pointBackgroundColor:ds.color,
+      borderDash:isBar?[]:ds.dash,
+      borderWidth:2
+    }))},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{x:{ticks:{font:{size:10},maxRotation:40,autoSkip:false},grid:{color:'rgba(0,0,0,.03)'},stacked:isBar},
+              y:{ticks:{font:{size:10}},grid:{color:'rgba(0,0,0,.04)'},beginAtZero:true,stacked:isBar}}}
+  });
+  const leg=document.getElementById('trend-legend');
+  if(leg)leg.innerHTML=data.datasets.map(ds=>`<span class="leg"><span class="leg-ci" style="background:${ds.color};${!isBar&&ds.dash.length?'opacity:.6;':''}">&nbsp;&nbsp;&nbsp;</span>${ds.label}</span>`).join('');
+}
+
+function renderDonut(){
+  const viewKey=analyticsView==='type'?'type':analyticsView==='dealstage'?'dealstage':analyticsView==='callresult'?'callresult':'form';
+  const pk=analyticsPeriod;
+  const data=ANALYTICS_DATA[viewKey][pk]||ANALYTICS_DATA[viewKey].week;
+  const d=data.donut;
+  if(donutChartInst)donutChartInst.destroy();
+  donutChartInst=new Chart(document.getElementById('bigDonut'),{
+    type:'doughnut',
+    data:{labels:d.labels,datasets:[{data:d.data,backgroundColor:DONUT_COLORS.slice(0,d.data.length),borderWidth:0,hoverOffset:5}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'68%',plugins:{legend:{display:false}}}
+  });
+  const total=d.data.reduce((a,b)=>a+b,0);
+  document.getElementById('donut-legend').innerHTML=d.labels.map((l,i)=>{
+    const pct=total?Math.round(d.data[i]/total*100):0;
+    return`<span class="leg"><span class="leg-sq" style="background:${DONUT_COLORS[i]};"></span>${l} ${pct}%</span>`;
+  }).join('');
+}
+
+function renderAgentBar(){
+  const canvas=document.getElementById('agentBar');
+  if(!canvas)return;
+  if(agentChartInst){agentChartInst.destroy();agentChartInst=null;}
+  const pk=lbPeriod||'w';
+  agentChartInst=new Chart(canvas,{
+    type:'bar',
+    data:{
+      labels:REPS.map(r=>r.first),
+      datasets:[
+        {label:'Total visits',data:REPS.map(r=>(r[pk]||r.w).visits),backgroundColor:'#0e9f8a'},
+        {label:'Appt booked',data:REPS.map(r=>(r[pk]||r.w).appt),backgroundColor:'#2563eb'},
+        {label:'Activity',data:REPS.map(r=>(r[pk]||r.w).activity),backgroundColor:'#d97706'}
+      ]
+    },
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{x:{ticks:{font:{size:10}},grid:{color:'rgba(0,0,0,.04)'}},
+              y:{ticks:{font:{size:10}},grid:{display:false}}}}
+  });
+}
+
+function setAnalyticsView(el,view){
+  document.querySelectorAll('#analytics-view-pills .view-pill').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  analyticsView=view;
+  const titles={type:'Interactions over time',dealstage:'Deal stage activity over time',callresult:'Call results over time',form:'Form submissions over time'};
+  document.getElementById('trend-chart-title').textContent=titles[view]||'Interactions over time';
+  const bsubs={type:'Full period distribution by type',dealstage:'By deal pipeline stage',callresult:'By call outcome',form:'By form type'};
+  document.getElementById('breakdown-sub').textContent=bsubs[view]||'Full period distribution';
+  renderAnalyticsTotals();
+  renderDonut();
+}
+
+function setAnalyticsPeriod(el,pk){
+  document.querySelectorAll('#page-analytics .period-pill').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  analyticsPeriod=pk;
+  renderAnalyticsTotals();
+  renderTrendChart();
+  renderDonut();
+}
+
+function toggleRepFilter(el){
+  if(el.dataset.rep==='all'){
+    document.querySelectorAll('[data-rep]').forEach(c=>{c.dataset.rep==='all'?c.classList.add('active'):c.classList.remove('active');});
+  } else {
+    document.querySelector('[data-rep="all"]').classList.remove('active');
+    el.classList.toggle('active');
+  }
+}
+
+function setChartType(el,type){
+  document.querySelectorAll('.chart-toggles .ctog').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  currentChartType=type;
+  renderTrendChart();
+}
+
+/* ══ LEADERBOARD ══ */
+function rankLabel(i){return['1st','2nd','3rd','4th','5th','6th'][i]||((i+1)+'th');}
+function rankSuffix(i){return['st','nd','rd','th','th','th'][i]||'th';}
+function fmtMoney(v){return v?'$'+v.toLocaleString():'—';}
+
+function getStatus(rep,pk){
+  const d=rep[pk];
+  if(rep.danger&&(d.deals===0&&d.visits<5&&d.pipeline===0)){
+    return{cls:'s-red',dot:'#dc2626',label:'Danger zone'};
+  }
+  if(d.deals>=2&&d.visits>=25){return{cls:'s-green',dot:'#059669',label:'Top performer'};}
+  if(d.deals>=1&&d.visits>=15){return{cls:'s-green',dot:'#059669',label:'On track'};}
+  if(d.visits>=10&&d.deals===0){return{cls:'s-amber',dot:'#d97706',label:'No deals yet'};}
+  if(rep.danger){return{cls:'s-amber',dot:'#d97706',label:'Needs attention'};}
+  return{cls:'s-gray',dot:'#94a3b8',label:'Developing'};
+}
+
+function repAvatarHtml(rep,size){
+  size=size||38;
+  return`<div class="rep-avatar">
+    <img src="${rep.avatar}" alt="${rep.name}" data-fb="${rep.id}" data-bg="${rep.bg}" data-tc="${rep.tc}" data-sz="${size}"
+      style="width:${size}px;height:${size}px;border-radius:50%;object-fit:cover;display:block;" onload="" onerror="imgFallback(this)"/>
+    <div class="rep-online" style="background:${rep.danger?'#94a3b8':'#10b981'};"></div>
+  </div>`;
+}
+
+function renderLbTable(pk){
+  const sorted=[...REPS].sort((a,b)=>{
+    const sa=(b[pk].deals*20)+(b[pk].visits)+(b[pk].activity*.3)+(b[pk].pipeline/1000);
+    const sb=(a[pk].deals*20)+(a[pk].visits)+(a[pk].activity*.3)+(a[pk].pipeline/1000);
+    return sa-sb;
+  });
+
+  document.getElementById('lb-tbody').innerHTML=sorted.map((rep,i)=>{
+    const d=rep[pk];
+    const status=getStatus(rep,pk);
+    const isDanger=rep.danger&&d.deals===0&&d.visits<5;
+    const rk=i===0?'r1':i===1?'r2':i===2?'r3':isDanger?'rd':'rn';
+    return`<tr class="${isDanger?'danger-row':''}">
+      <td class="rank-cell">
+        <div class="rank-wrap ${rk}">
+          <div class="rank-num">${i+1}</div>
+          <div class="rank-suffix">${rankSuffix(i)}</div>
+        </div>
+      </td>
+      <td>
+        <div class="rep-cell">
+          ${repAvatarHtml(rep,38)}
+          <div>
+            <div class="rep-name">${rep.name}</div>
+            <div class="rep-region">${rep.region}</div>
+          </div>
+        </div>
+      </td>
+      <td class="kpi-cell">${d.visits}</td>
+      <td class="kpi-cell">${d.unique}</td>
+      <td class="kpi-cell">${d.activity}</td>
+      <td class="kpi-cell">${d.appt}</td>
+      <td class="kpi-cell" style="color:${d.deals===0?'var(--red)':'inherit'};">${d.deals||'—'}</td>
+      <td class="kpi-cell">${fmtMoney(d.dealVal)}</td>
+      <td class="kpi-cell" style="color:${d.pipeline===0?'var(--red)':'inherit'};">${fmtMoney(d.pipeline)}</td>
+      <td class="kpi-cell">
+        <span class="status-pill ${status.cls}">
+          <span style="width:6px;height:6px;border-radius:50%;background:${status.dot};flex-shrink:0;display:inline-block;"></span>
+          ${status.label}
+        </span>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function renderDangerBanner(pk){
+  const dangerous=REPS.filter(r=>{
+    const d=r[pk];
+    return d.deals===0&&d.visits<5&&d.pipeline===0;
+  });
+  document.getElementById('danger-title').textContent=`Danger zone — ${dangerous.length} rep${dangerous.length===1?'':'s'} need${dangerous.length===1?'s':''} attention`;
+  document.getElementById('danger-tags').innerHTML=dangerous.map(r=>{
+    const d=r[pk];const reasons=[];
+    if(d.deals===0)reasons.push('no deals closed');
+    if(d.visits<5)reasons.push(`only ${d.visits} visit${d.visits===1?'':'s'}`);
+    if(d.pipeline===0)reasons.push('no pipeline');
+    if(d.activity<15)reasons.push('very low activity');
+    return`<span class="danger-tag">${r.name} — ${reasons.join(' · ')}</span>`;
+  }).join('');
+}
+
+function renderKpiCards(pk){
+  const kpiDefs=[
+    {id:'lb-deals',   title:'Deals closed',       sub:'Ranked by count & revenue',
+     sortFn:(a,b)=>b[pk].deals-a[pk].deals,   valFn:d=>d.deals,    labelFn:d=>d.deals?`${d.deals} (${fmtMoney(d.dealVal)})`:'—'},
+    {id:'lb-activity',title:'Total activity',      sub:'All touchpoints combined',
+     sortFn:(a,b)=>b[pk].activity-a[pk].activity, valFn:d=>d.activity, labelFn:d=>String(d.activity)},
+    {id:'lb-visits',  title:'Unique site visits',  sub:'Distinct locations visited',
+     sortFn:(a,b)=>b[pk].unique-a[pk].unique,  valFn:d=>d.unique,   labelFn:d=>String(d.unique)},
+    {id:'lb-pipeline',title:'Pipeline value',       sub:'Open deals in progress',
+     sortFn:(a,b)=>b[pk].pipeline-a[pk].pipeline, valFn:d=>d.pipeline, labelFn:d=>fmtMoney(d.pipeline)}
+  ];
+  document.getElementById('lb-kpi-cards').innerHTML=kpiDefs.map(kd=>{
+    const sorted=[...REPS].sort(kd.sortFn);
+    const maxVal=kd.valFn(sorted[0][pk])||1;
+    const rows=sorted.map((rep,i)=>{
+      const d=rep[pk];const v=kd.valFn(d);
+      const pct=Math.round((v/maxVal)*100);
+      const bCls=i===0?'b1':i===1?'b2':i===2?'b3':rep.danger&&v===0?'bd':'bn';
+      return`<div class="lb-rep-row${rep.danger&&v===0?' danger':''}">
+        <div class="lb-rank-badge ${bCls}">${i+1}</div>
+        <div class="lb-mini-av">
+          <img src="${rep.avatar}" alt="${rep.name}" data-fb="${rep.id}" data-bg="${rep.bg}" data-tc="${rep.tc}" data-sz="32"
+            style="width:32px;height:32px;border-radius:50%;object-fit:cover;display:block;" onerror="imgFallback(this)"/>
+        </div>
+        <div class="lb-rep-info">
+          <div class="lb-rep-name">${rep.first}</div>
+          <div class="lb-rep-sub">${rep.region.split(',')[0]}</div>
+          <div class="lb-bar-wrap"><div class="lb-bar" style="width:${Math.max(pct,2)}%;background:${rep.color};"></div></div>
+        </div>
+        <div class="lb-val" style="color:${v===0?'var(--red)':rep.color};">${kd.labelFn(d)}</div>
+      </div>`;
+    }).join('');
+    return`<div class="lb-kpi-card">
+      <div class="lb-kpi-card-head"><div class="lb-kpi-card-title">${kd.title}</div><div class="lb-kpi-card-sub">${kd.sub}</div></div>
+      ${rows}
+    </div>`;
+  }).join('');
+}
+
+function renderRadar(pk){
+  if(radarChartInst)radarChartInst.destroy();
+  const top5=[...REPS].sort((a,b)=>{
+    const sa=(b[pk].deals*20)+(b[pk].visits)+(b[pk].activity*.3)+(b[pk].pipeline/1000);
+    const sb=(a[pk].deals*20)+(a[pk].visits)+(a[pk].activity*.3)+(a[pk].pipeline/1000);
+    return sa-sb;
+  }).slice(0,5);
+  const maxV=Math.max(...top5.map(r=>r[pk].visits))||1;
+  const maxA=Math.max(...top5.map(r=>r[pk].activity))||1;
+  const maxAp=Math.max(...top5.map(r=>r[pk].appt))||1;
+  const maxD=Math.max(...top5.map(r=>r[pk].deals))||1;
+  const maxP=Math.max(...top5.map(r=>r[pk].pipeline))||1;
+  radarChartInst=new Chart(document.getElementById('radarChart'),{
+    type:'radar',
+    data:{
+      labels:['Visits','Activity','Appt booked','Deals closed','Pipeline'],
+      datasets:top5.map(r=>({
+        label:r.first,
+        data:[Math.round(r[pk].visits/maxV*100),Math.round(r[pk].activity/maxA*100),Math.round(r[pk].appt/maxAp*100),Math.round(r[pk].deals/maxD*100),Math.round(r[pk].pipeline/maxP*100)],
+        borderColor:r.color,backgroundColor:r.color+'22',pointBackgroundColor:r.color,borderWidth:2,pointRadius:3
+      }))
+    },
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'bottom',labels:{font:{size:11},boxWidth:10,padding:14,usePointStyle:true}}},
+      scales:{r:{beginAtZero:true,max:100,ticks:{font:{size:9},stepSize:25,color:'#9aa3b2'},pointLabels:{font:{size:11,weight:'600'}}}}}
+  });
+}
+
+function setLbPeriod(el,p){
+  document.querySelectorAll('.lb-period-tab').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  lbPeriod=PK_MAP[p]||'w';
+  const lbl=PK_LABELS[p]||'this week';
+  document.getElementById('lb-period-label').textContent=lbl;
+  document.getElementById('radar-period-label').textContent=lbl;
+  renderLbTable(lbPeriod);
+  renderDangerBanner(lbPeriod);
+  renderKpiCards(lbPeriod);
+  renderAgentBar();
+  renderRadar(lbPeriod);
+}
+
+/* ══ PAGE SWITCHING ══ */
+function imgFallback(img){
+  try{
+    const sz=parseInt(img.getAttribute('data-sz')||'32');
+    const bg=img.getAttribute('data-bg')||'#e5e7eb';
+    const tc=img.getAttribute('data-tc')||'#374151';
+    const txt=img.getAttribute('data-fb')||'?';
+    const div=document.createElement('div');
+    div.style.cssText=`width:${sz}px;height:${sz}px;border-radius:50%;background:${bg};color:${tc};display:flex;align-items:center;justify-content:center;font-size:${Math.round(sz*0.35)}px;font-weight:700;flex-shrink:0;`;
+    div.textContent=txt;
+    img.parentNode.replaceChild(div,img);
+  }catch(e){}
+}
+function switchPage(id,navEl){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  if(navEl)navEl.classList.add('active');
+  document.querySelectorAll('.screen-tab').forEach(t=>t.classList.remove('active'));
+  const tab=document.getElementById('tab-'+id);if(tab)tab.classList.add('active');
+  const titles={activity:'Team Activity',analytics:'Analytics',leaderboard:'Leaderboard'};
+  const subs={activity:'Apr 12 – Apr 18, 2026 · California Region',analytics:'Oct 1, 2025 – Apr 14, 2026 · California Region',leaderboard:'Performance ranking · California Region'};
+  document.getElementById('page-title').textContent=titles[id];
+  document.getElementById('page-sub').textContent=subs[id];
+}
+
+/* ══ INIT ══ */
+(function init(){
+  try{
+    // Activity page
+    renderVisitTable('week');
+    renderKPITiles('week');
+    renderFeed();
+    // Activity donut — guard canvas existence
+    const actDonutEl=document.getElementById('actDonut');
+    if(actDonutEl){
+      new Chart(actDonutEl,{
+        type:'doughnut',
+        data:{labels:['Check-ins','Notes','Tasks','Other'],datasets:[{data:[587,923,64,58],backgroundColor:['#0e9f8a','#d97706','#dc2626','#2563eb'],borderWidth:0,hoverOffset:4}]},
+        options:{responsive:true,maintainAspectRatio:false,cutout:'70%',plugins:{legend:{display:false}}}
+      });
+    }
+    // Analytics page
+    renderAnalyticsTotals();
+    renderTrendChart();
+    renderDonut();
+    renderAgentBar();
+    // Leaderboard page
+    renderLbTable('w');
+    renderDangerBanner('w');
+    renderKpiCards('w');
+    renderRadar('w');
+  }catch(err){
+    console.error('Outfiled init error:',err);
+  }
+})();
+</script>
+</body>
+</html>
